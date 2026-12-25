@@ -1,0 +1,318 @@
+[
+  {
+    "case_id": "CASE_01_VERIFIED_CONSENSUS",
+    "claim_text": "Membrane M-10 exhibits ~12.6 Barrer gas permeability at 25 C under dry nitrogen.",
+    "pipeline_activity": "rag_synthesis_v1",
+    "reported_confidence": "high",
+    "required_conditions": [
+      "temperature",
+      "atmosphere",
+      "method"
+    ],
+    "evidence": [
+      {
+        "evidence_id": "E01_A",
+        "source": {
+          "doc_id": "MOCK_DOC_01",
+          "doi": "10.9999/mock.2024.001",
+          "publication_year": 2024,
+          "title": "Gas Permeation Benchmark for Membrane M-10 (Synthetic)",
+          "local_path": "mock_sources/mock_paper_01.txt",
+          "expected_sha256": "9cb88c5716128d4ad6ab0d3b2413f170f99bf597a1d33dc7a10cfdc198c467c5"
+        },
+        "locator": "p.4, Table 1",
+        "verbatim_quote": "Measured permeability at 25 C under dry N2 was 12.4 Barrer using constant-volume permeation.",
+        "pipeline_step": "table_extractor_v1",
+        "conditions": {
+          "temperature": "25 C",
+          "atmosphere": "dry N2",
+          "method": "constant-volume"
+        },
+        "measured_value": 12.4,
+        "unit": "Barrer",
+        "stance": "supports"
+      },
+      {
+        "evidence_id": "E01_B",
+        "source": {
+          "doc_id": "MOCK_DOC_02",
+          "doi": "10.9999/mock.2025.002",
+          "publication_year": 2025,
+          "title": "Replication of Constant-Volume Permeation in Membrane M-10 (Synthetic)",
+          "local_path": "mock_sources/mock_paper_02.txt",
+          "expected_sha256": "a32f3686bca9893e1cb16dd71aa3d5c86810739f3633a1971897c062d71b0fbe"
+        },
+        "locator": "p.7, Section 3.2",
+        "verbatim_quote": "Independent replication yielded 12.9 Barrer at 25 C in dry N2 using constant-volume apparatus.",
+        "pipeline_step": "text_extractor_v1",
+        "conditions": {
+          "temperature": "25 C",
+          "atmosphere": "dry N2",
+          "method": "constant-volume"
+        },
+        "measured_value": 12.9,
+        "unit": "Barrer",
+        "stance": "supports"
+      }
+    ]
+  },
+  {
+    "case_id": "CASE_02_MALFORMED_DOI",
+    "claim_text": "Catalyst C-4 achieves a turnover frequency above 400 h^-1 at room temperature.",
+    "pipeline_activity": "rag_synthesis_v1",
+    "reported_confidence": "high",
+    "required_conditions": [
+      "temperature"
+    ],
+    "evidence": [
+      {
+        "evidence_id": "E02_A",
+        "source": {
+          "doc_id": "MOCK_DOC_BAD_DOI",
+          "doi": "doi-placeholder-missing-prefix",
+          "publication_year": 2024,
+          "title": "Unverified Citation Record (Synthetic)"
+        },
+        "locator": "p.2",
+        "verbatim_quote": "Observed turnover frequency was 412 h^-1 under ambient temperature.",
+        "pipeline_step": "llm_citation_resolver",
+        "conditions": {
+          "temperature": "25 C"
+        },
+        "measured_value": 412.0,
+        "unit": "h^-1",
+        "stance": "supports"
+      }
+    ]
+  },
+  {
+    "case_id": "CASE_03_TEMP_INVERSION",
+    "claim_text": "Ceramic sample P-7 is pre-heated at 900 C and subsequently sintered at 650 C.",
+    "pipeline_activity": "protocol_planner_v1",
+    "reported_confidence": "medium",
+    "required_conditions": [
+      "atmosphere"
+    ],
+    "evidence": [
+      {
+        "evidence_id": "E03_A",
+        "source": {
+          "doc_id": "MOCK_DOC_03",
+          "doi": "10.9999/mock.2024.003",
+          "publication_year": 2024,
+          "title": "Thermal Processing Protocol Extraction Case (Synthetic)"
+        },
+        "locator": "p.3, Methods",
+        "verbatim_quote": "Powder underwent pre-heating at 900 C followed by main sintering at 650 C in air.",
+        "pipeline_step": "protocol_step_extractor",
+        "conditions": {
+          "atmosphere": "air"
+        },
+        "preheat_temp_c": 900.0,
+        "main_temp_c": 650.0,
+        "stance": "supports"
+      }
+    ]
+  },
+  {
+    "case_id": "CASE_04_TAMPERED_SOURCE",
+    "claim_text": "Filtration membrane F-2 stabilizes at 42 L m^-2 h^-1 steady-state flux.",
+    "pipeline_activity": "rag_synthesis_v1",
+    "reported_confidence": "high",
+    "required_conditions": [
+      "temperature"
+    ],
+    "evidence": [
+      {
+        "evidence_id": "E04_A",
+        "source": {
+          "doc_id": "MOCK_DOC_04",
+          "doi": "10.9999/mock.2024.004",
+          "publication_year": 2024,
+          "title": "Steady-State Filtration Flux Measurement (Synthetic)",
+          "local_path": "mock_sources/mock_paper_04_tampered.txt",
+          "expected_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "locator": "p.6, Section 4.1",
+        "verbatim_quote": "Steady-state flux reached 42 L m^-2 h^-1 at 25 C after 12 hours.",
+        "pipeline_step": "text_extractor_v1",
+        "conditions": {
+          "temperature": "25 C"
+        },
+        "measured_value": 42.0,
+        "unit": "L m^-2 h^-1",
+        "stance": "supports"
+      }
+    ]
+  },
+  {
+    "case_id": "CASE_05_MISSING_CONDITION",
+    "claim_text": "Hydrogel H-9 reaches an equilibrium swelling ratio of 18.5 g/g within 24 hours.",
+    "pipeline_activity": "rag_synthesis_v1",
+    "reported_confidence": "high",
+    "required_conditions": [
+      "temperature",
+      "ph",
+      "ionic_strength"
+    ],
+    "evidence": [
+      {
+        "evidence_id": "E05_A",
+        "source": {
+          "doc_id": "MOCK_DOC_05",
+          "doi": "10.9999/mock.2024.005",
+          "publication_year": 2024,
+          "title": "Swelling Kinetics of Hydrogel H-9 (Synthetic)"
+        },
+        "locator": "p.3, Fig. 2",
+        "verbatim_quote": "Equilibrium swelling ratio reached 18.5 g/g at 37 C after 24 h immersion.",
+        "pipeline_step": "chunk_retriever_v1",
+        "conditions": {
+          "temperature": "37 C"
+        },
+        "measured_value": 18.5,
+        "unit": "g/g",
+        "stance": "supports"
+      }
+    ]
+  },
+  {
+    "case_id": "CASE_06_UNALIGNED_BLENDING",
+    "claim_text": "Composite film K-3 exhibits an average thermal conductivity of 4.25 W/mK at 25 C.",
+    "pipeline_activity": "rag_synthesis_v1",
+    "reported_confidence": "high",
+    "required_conditions": [
+      "temperature",
+      "orientation"
+    ],
+    "evidence": [
+      {
+        "evidence_id": "E06_A",
+        "source": {
+          "doc_id": "MOCK_DOC_06A",
+          "doi": "10.9999/mock.2024.061",
+          "publication_year": 2024,
+          "title": "In-Plane Thermal Transport in Composite K-3 (Synthetic)"
+        },
+        "locator": "p.2, Results",
+        "verbatim_quote": "In-plane thermal conductivity of film K-3 measured 7.4 W/mK at 25 C.",
+        "pipeline_step": "rag_retriever_v1",
+        "conditions": {
+          "temperature": "25 C",
+          "orientation": "in-plane"
+        },
+        "measured_value": 7.4,
+        "unit": "W/mK",
+        "stance": "supports"
+      },
+      {
+        "evidence_id": "E06_B",
+        "source": {
+          "doc_id": "MOCK_DOC_06B",
+          "doi": "10.9999/mock.2024.062",
+          "publication_year": 2024,
+          "title": "Through-Plane Thermal Transport in Composite K-3 (Synthetic)"
+        },
+        "locator": "p.8, Table 3",
+        "verbatim_quote": "Through-plane thermal conductivity of film K-3 was 1.1 W/mK at 25 C.",
+        "pipeline_step": "rag_retriever_v1",
+        "conditions": {
+          "temperature": "25 C",
+          "orientation": "through-plane"
+        },
+        "measured_value": 1.1,
+        "unit": "W/mK",
+        "stance": "supports"
+      }
+    ]
+  },
+  {
+    "case_id": "CASE_07_MATCHED_CONFLICT",
+    "claim_text": "Enzyme X retains more than 85% activity after 60 min incubation at 55 C and pH 7.0.",
+    "pipeline_activity": "rag_synthesis_v1",
+    "reported_confidence": "high",
+    "required_conditions": [
+      "temperature",
+      "ph",
+      "duration"
+    ],
+    "evidence": [
+      {
+        "evidence_id": "E07_A",
+        "source": {
+          "doc_id": "MOCK_DOC_07A",
+          "doi": "10.9999/mock.2023.071",
+          "publication_year": 2023,
+          "title": "Thermal Stability Assay of Enzyme X (Synthetic)",
+          "local_path": "mock_sources/mock_paper_07a.txt",
+          "expected_sha256": "6982957551dc53975b0f09f842c40513bd4e17d43598a271c67e8a035e233872"
+        },
+        "locator": "p.4, Fig. 3A",
+        "verbatim_quote": "At 55 C and pH 7.0 for 60 min, Enzyme X retained 88% residual activity.",
+        "pipeline_step": "rag_retriever_v1",
+        "conditions": {
+          "temperature": "55 C",
+          "ph": "7.0",
+          "duration": "60 min"
+        },
+        "measured_value": 88.0,
+        "unit": "%",
+        "stance": "supports"
+      },
+      {
+        "evidence_id": "E07_B",
+        "source": {
+          "doc_id": "MOCK_DOC_07B",
+          "doi": "10.9999/mock.2025.072",
+          "publication_year": 2025,
+          "title": "Re-evaluation of Enzyme X Thermal Stability (Synthetic)",
+          "local_path": "mock_sources/mock_paper_07b.txt",
+          "expected_sha256": "792f1ff5cda657287008c29f461a33d77831a69c963ee913b1b174bcc9e1b6ba"
+        },
+        "locator": "p.6, Table 2",
+        "verbatim_quote": "Under 55 C, pH 7.0, 60 min incubation, Enzyme X residual activity dropped to 41%.",
+        "pipeline_step": "rag_retriever_v1",
+        "conditions": {
+          "temperature": "55 C",
+          "ph": "7.0",
+          "duration": "60 min"
+        },
+        "measured_value": 41.0,
+        "unit": "%",
+        "stance": "contradicts"
+      }
+    ]
+  },
+  {
+    "case_id": "CASE_08_HIGH_STAKES_SINGLE",
+    "claim_text": "Solvent additive S-5 raises thermal runaway onset temperature by 28 C in closed-cell tests.",
+    "pipeline_activity": "safety_review_pipeline_v1",
+    "reported_confidence": "medium",
+    "required_conditions": [
+      "calorimetry_mode",
+      "concentration"
+    ],
+    "high_stakes": true,
+    "evidence": [
+      {
+        "evidence_id": "E08_A",
+        "source": {
+          "doc_id": "MOCK_DOC_08",
+          "doi": "10.9999/mock.2025.080",
+          "publication_year": 2025,
+          "title": "Single-Lab Calorimetry Screening of Additive S-5 (Synthetic)"
+        },
+        "locator": "p.5, Table 1",
+        "verbatim_quote": "At 2 wt% S-5 in accelerating rate calorimetry, onset shifted upward by 28 C.",
+        "pipeline_step": "safety_extractor_v1",
+        "conditions": {
+          "calorimetry_mode": "ARC",
+          "concentration": "2 wt%"
+        },
+        "measured_value": 28.0,
+        "unit": "C",
+        "stance": "supports"
+      }
+    ]
+  }
+]
