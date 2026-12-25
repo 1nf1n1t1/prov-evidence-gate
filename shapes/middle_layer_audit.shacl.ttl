@@ -34,6 +34,21 @@ peg:ClaimAssertionShape a sh:NodeShape ;
     sh:maxCount 1 ;
     sh:in ( "high" "medium" "low" ) ;
     sh:message "Reported confidence must be one of: high, medium, low."
+  ] ;
+  sh:property [
+    sh:path prov:wasAttributedTo ;
+    sh:minCount 1 ;
+    sh:class prov:Agent ;
+    sh:message "Every claim assertion must be attributed to an identifiable pipeline agent (prov:wasAttributedTo)."
+  ] .
+
+peg:PipelineAgentShape a sh:NodeShape ;
+  sh:targetClass prov:Agent ;
+  sh:property [
+    sh:path peg:modelVersion ;
+    sh:minCount 1 ;
+    sh:minLength 1 ;
+    sh:message "Every pipeline agent must record the model or component version that produced the claim."
   ] .
 
 peg:EvidenceRecordShape a sh:NodeShape ;
@@ -69,6 +84,7 @@ peg:EvidenceRecordShape a sh:NodeShape ;
       }
     """
   ] ;
+  # Illustrative domain-specific rule (materials processing). Replace or remove for other domains.
   sh:sparql [
     sh:message "Reported annealing or sintering temperature cannot be lower than pre-heating temperature." ;
     sh:select """
