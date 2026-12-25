@@ -56,6 +56,9 @@ class ClaimCase:
     evidence: list[EvidenceItem]
     relative_conflict_tol: float = 0.15
     high_stakes: bool = False
+    pipeline_agent: str = ""
+    model_version: str = ""
+    executed_at: str = ""
 
 
 @dataclass(frozen=True)
@@ -81,6 +84,7 @@ class AuditResult:
     shacl_violations: list[ShaclViolation]
     missing_conditions_by_evidence: dict[str, list[str]]
     hash_verification: dict[str, str]
+    quote_verification: dict[str, str]
     conflict_details: list[dict[str, Any]]
     recommended_action: str
     prov_turtle: str

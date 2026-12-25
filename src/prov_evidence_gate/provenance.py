@@ -28,7 +28,10 @@ def verify_source_hashes(case: ClaimCase, base_dir: Path | None = None) -> dict[
     """Verify local source files against expected SHA-256 digests when declared.
 
     Returns a mapping doc_id -> status in:
-      VERIFIED | HASH_MISMATCH | MISSING_LOCAL_FILE | INVALID_DIGEST_FORMAT | UNDECLARED
+      VERIFIED | HASH_MISMATCH | HASH_NOT_PINNED | MISSING_LOCAL_FILE | INVALID_DIGEST_FORMAT | UNDECLARED
+
+    A local file without a pinned expected digest is never reported as VERIFIED: the audit
+    cannot establish integrity from bytes alone, so it reports HASH_NOT_PINNED instead.
     """
     statuses: dict[str, str] = {}
     seen: dict[str, SourceArtifact] = {}
@@ -51,11 +54,41 @@ def verify_source_hashes(case: ClaimCase, base_dir: Path | None = None) -> dict[
         if not candidate.is_file():
             statuses[doc_id] = "MISSING_LOCAL_FILE"
             continue
+        if not src.expected_sha256:
+            statuses[doc_id] = "HASH_NOT_PINNED"
+            continue
         actual = compute_sha256(candidate)
-        if src.expected_sha256 and actual != src.expected_sha256:
-            statuses[doc_id] = "HASH_MISMATCH"
-        else:
-            statuses[doc_id] = "VERIFIED"
+        statuses[doc_id] = "VERIFIED" if actual == src.expected_sha256 else "HASH_MISMATCH"
+    return statuses
+
+
+TEXT_SUFFIXES = {".txt", ".md", ".csv", ".json", ".xml", ".html"}
+
+
+def _normalize_text(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip().lower()
+
+
+def verify_quotes_in_sources(case: ClaimCase, base_dir: Path | None = None) -> dict[str, str]:
+    """Check that each verbatim quote actually occurs in its local source text.
+
+    Returns evidence_id -> QUOTE_FOUND | QUOTE_NOT_FOUND | NOT_CHECKED. Only plain-text sources
+    are checked; binary formats such as PDF are reported as NOT_CHECKED rather than guessed.
+    """
+    statuses: dict[str, str] = {}
+    cache: dict[Path, str] = {}
+    for ev in case.evidence:
+        status = "NOT_CHECKED"
+        if ev.source.local_path:
+            candidate = Path(ev.source.local_path)
+            if not candidate.is_absolute() and base_dir is not None:
+                candidate = base_dir / candidate
+            if candidate.is_file() and candidate.suffix.lower() in TEXT_SUFFIXES:
+                if candidate not in cache:
+                    cache[candidate] = _normalize_text(candidate.read_text(encoding="utf-8", errors="ignore"))
+                found = _normalize_text(ev.verbatim_quote) in cache[candidate]
+                status = "QUOTE_FOUND" if found else "QUOTE_NOT_FOUND"
+        statuses[ev.evidence_id] = status
     return statuses
 
 
@@ -80,10 +113,24 @@ def build_prov_graph(case: ClaimCase) -> Graph:
     if case.reported_confidence:
         g.add((claim_uri, PEG.reportedConfidence, Literal(case.reported_confidence)))
 
+    agent_uri = None
+    if case.pipeline_agent:
+        agent_uri = URIRef(f"{PEG}agent/{_safe_slug(case.pipeline_agent)}")
+        g.add((agent_uri, RDF.type, PROV.Agent))
+        g.add((agent_uri, RDF.type, PROV.SoftwareAgent))
+        if case.model_version:
+            g.add((agent_uri, PEG.modelVersion, Literal(case.model_version)))
+        g.add((claim_uri, PROV.wasAttributedTo, agent_uri))
+
+    act_uri = None
     if case.pipeline_activity:
         act_uri = URIRef(f"{PEG}activity/{_safe_slug(case.pipeline_activity)}")
         g.add((act_uri, RDF.type, PROV.Activity))
         g.add((claim_uri, PROV.wasGeneratedBy, act_uri))
+        if agent_uri is not None:
+            g.add((act_uri, PROV.wasAssociatedWith, agent_uri))
+        if case.executed_at:
+            g.add((act_uri, PROV.startedAtTime, Literal(case.executed_at, datatype=XSD.dateTime)))
 
     for ev in case.evidence:
         ev_uri = URIRef(f"{PEG}evidence/{_safe_slug(case.case_id)}_{_safe_slug(ev.evidence_id)}")
@@ -93,6 +140,8 @@ def build_prov_graph(case: ClaimCase) -> Graph:
         g.add((ev_uri, RDF.type, PEG.EvidenceRecord))
         g.add((ev_uri, RDF.type, PROV.Entity))
         g.add((claim_uri, PEG.hasEvidenceRecord, ev_uri))
+        if act_uri is not None:
+            g.add((act_uri, PROV.used, ev_uri))
 
         g.add((step_uri, RDF.type, PROV.Activity))
         g.add((ev_uri, PROV.wasGeneratedBy, step_uri))

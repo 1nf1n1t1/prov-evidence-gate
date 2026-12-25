@@ -68,6 +68,9 @@ def render_audit_workbench(results: list[AuditResult], out_path: Path) -> None:
         hash_items = ", ".join(
             f"{doc}: {st}" for doc, st in sorted(res.hash_verification.items())
         ) or "none"
+        quote_items = ", ".join(
+            f"{eid}: {st}" for eid, st in sorted(res.quote_verification.items())
+        ) or "none"
 
         cards_html.append(
             f'<article class="card" data-decision="{html.escape(res.decision.value)}">'
@@ -78,7 +81,7 @@ def render_audit_workbench(results: list[AuditResult], out_path: Path) -> None:
             f'<h3>{html.escape(res.claim_text)}</h3>'
             f'<p class="rationale"><strong>Gate rationale:</strong> {html.escape(res.rationale)}</p>'
             f'<p class="action"><strong>Recommended action:</strong> {html.escape(res.recommended_action)}</p>'
-            f'<div class="meta-row"><strong>Source SHA-256 verification:</strong> <code>{html.escape(hash_items)}</code></div>'
+            f'<div class="meta-row"><strong>Source SHA-256 verification:</strong> <code>{html.escape(hash_items)}</code><br><strong>Quote-in-source check:</strong> <code>{html.escape(quote_items)}</code></div>'
             f'<div class="flags">{flags_html}</div>'
             f'{shacl_block}{missing_block}{conflict_block}'
             f'<details><summary>Inspect W3C PROV-O Turtle Trace</summary>'
@@ -138,17 +141,17 @@ def render_audit_workbench(results: list[AuditResult], out_path: Path) -> None:
 </header>
 <main>
   <section class="summary">
-    <div class="kpi"><div class="num">{counts.get("ACCEPT", 0)}</div><div class="lbl">Accept</div></div>
-    <div class="kpi"><div class="num">{counts.get("RETRIEVE_MORE", 0)}</div><div class="lbl">Retrieve More</div></div>
-    <div class="kpi"><div class="num">{counts.get("BOUNDED_ABSTAIN", 0)}</div><div class="lbl">Bounded Abstain</div></div>
-    <div class="kpi"><div class="num">{counts.get("ESCALATE_HUMAN", 0)}</div><div class="lbl">Escalate Human</div></div>
+    <div class="kpi" onclick="document.getElementById('btn-ACCEPT').click()"><div class="num">{counts.get("ACCEPT", 0)}</div><div class="lbl">Accept</div></div>
+    <div class="kpi" onclick="document.getElementById('btn-RETRIEVE_MORE').click()"><div class="num">{counts.get("RETRIEVE_MORE", 0)}</div><div class="lbl">Retrieve More</div></div>
+    <div class="kpi" onclick="document.getElementById('btn-BOUNDED_ABSTAIN').click()"><div class="num">{counts.get("BOUNDED_ABSTAIN", 0)}</div><div class="lbl">Bounded Abstain</div></div>
+    <div class="kpi" onclick="document.getElementById('btn-ESCALATE_HUMAN').click()"><div class="num">{counts.get("ESCALATE_HUMAN", 0)}</div><div class="lbl">Escalate Human</div></div>
   </section>
   <div class="toolbar">
     <button class="active" onclick="filterCards('ALL', this)">All ({len(results)})</button>
-    <button onclick="filterCards('ACCEPT', this)">Accept</button>
-    <button onclick="filterCards('RETRIEVE_MORE', this)">Retrieve More</button>
-    <button onclick="filterCards('BOUNDED_ABSTAIN', this)">Bounded Abstain</button>
-    <button onclick="filterCards('ESCALATE_HUMAN', this)">Escalate Human</button>
+    <button id="btn-ACCEPT" onclick="filterCards('ACCEPT', this)">Accept</button>
+    <button id="btn-RETRIEVE_MORE" onclick="filterCards('RETRIEVE_MORE', this)">Retrieve More</button>
+    <button id="btn-BOUNDED_ABSTAIN" onclick="filterCards('BOUNDED_ABSTAIN', this)">Bounded Abstain</button>
+    <button id="btn-ESCALATE_HUMAN" onclick="filterCards('ESCALATE_HUMAN', this)">Escalate Human</button>
   </div>
   {"".join(cards_html)}
 </main>

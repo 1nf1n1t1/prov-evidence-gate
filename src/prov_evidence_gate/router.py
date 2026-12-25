@@ -12,7 +12,7 @@ from prov_evidence_gate.models import (
     GateDecision,
     SourceArtifact,
 )
-from prov_evidence_gate.provenance import build_prov_graph, verify_source_hashes
+from prov_evidence_gate.provenance import build_prov_graph, verify_quotes_in_sources, verify_source_hashes
 from prov_evidence_gate.shacl_validator import validate_prov_graph
 from prov_evidence_gate.sufficiency import check_condition_coverage, detect_cross_source_conflicts
 
@@ -28,6 +28,7 @@ def audit_case(
 
     shacl_conforms, shacl_violations = validate_prov_graph(prov_graph, shapes_path=shapes_path)
     hash_status = verify_source_hashes(case, base_dir=base_dir)
+    quote_status = verify_quotes_in_sources(case, base_dir=base_dir)
     missing_conds = check_condition_coverage(case)
     conflicts = detect_cross_source_conflicts(case)
 
@@ -38,10 +39,18 @@ def audit_case(
     bad_hashes = {
         doc_id: st
         for doc_id, st in hash_status.items()
-        if st in {"HASH_MISMATCH", "MISSING_LOCAL_FILE", "INVALID_DIGEST_FORMAT"}
+        if st in {"HASH_MISMATCH", "HASH_NOT_PINNED", "MISSING_LOCAL_FILE", "INVALID_DIGEST_FORMAT"}
     }
     for st in sorted(set(bad_hashes.values())):
         cascade_flags.append(st)
+
+    bad_quotes = [eid for eid, st in quote_status.items() if st == "QUOTE_NOT_FOUND"]
+    if bad_quotes:
+        cascade_flags.append("QUOTE_NOT_IN_SOURCE")
+
+    supporting = [ev for ev in case.evidence if ev.stance.lower() == "supports"]
+    if case.evidence and not supporting:
+        cascade_flags.append("NO_SUPPORTING_EVIDENCE")
 
     if not shacl_conforms:
         cascade_flags.append("SHACL_VIOLATION")
@@ -63,12 +72,16 @@ def audit_case(
         cascade_flags.append("HIGH_STAKES_SINGLE_SOURCE")
 
     # Priority 1: Broken provenance, missing/tampered bytes, or SHACL constraint violations
-    if not case.evidence or bad_hashes or not shacl_conforms:
+    if not case.evidence or bad_hashes or bad_quotes or not supporting or not shacl_conforms:
         reasons = []
         if not case.evidence:
             reasons.append("no provenance-tracked evidence records were supplied")
+        elif not supporting:
+            reasons.append("no evidence record actually supports the claim")
         if bad_hashes:
-            reasons.append(f"local source integrity failed ({bad_hashes})")
+            reasons.append(f"local source integrity could not be established ({bad_hashes})")
+        if bad_quotes:
+            reasons.append(f"quoted text not found in the cited source for evidence {bad_quotes}")
         if not shacl_conforms:
             reasons.append(f"{len(shacl_violations)} W3C SHACL constraint violation(s) detected")
         decision = GateDecision.BOUNDED_ABSTAIN
@@ -136,6 +149,7 @@ def audit_case(
         shacl_violations=shacl_violations,
         missing_conditions_by_evidence=missing_conds,
         hash_verification=hash_status,
+        quote_verification=quote_status,
         conflict_details=conflicts,
         recommended_action=recommended_action,
         prov_turtle=prov_turtle,
@@ -183,6 +197,9 @@ def load_cases_from_json(path: Path) -> list[ClaimCase]:
                 evidence=evidence_list,
                 relative_conflict_tol=float(item.get("relative_conflict_tol", 0.15)),
                 high_stakes=bool(item.get("high_stakes", False)),
+                pipeline_agent=item.get("pipeline_agent", ""),
+                model_version=item.get("model_version", ""),
+                executed_at=item.get("executed_at", ""),
             )
         )
     return cases
