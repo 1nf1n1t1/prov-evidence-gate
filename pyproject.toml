@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prov-evidence-gate"
+version = "0.1.0"
+description = "Lightweight W3C PROV-O and SHACL middle-layer provenance and evidence-sufficiency auditing gate for knowledge-intensive LLM pipelines."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Shuo Wang", email = "wamgshuo@mail.las.ac.cn" }]
+dependencies = [
+    "rdflib>=7.0.0",
+    "pyshacl>=0.25.0",
+]
+
+[project.scripts]
+prov-evidence-gate = "prov_evidence_gate.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
