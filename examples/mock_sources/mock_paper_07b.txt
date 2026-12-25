@@ -1,0 +1,3 @@
+SYNTHETIC MOCK SOURCE 07B
+DOI: 10.9999/mock.2025.072
+Under 55 C, pH 7.0, 60 min incubation, Enzyme X residual activity dropped to 41%.

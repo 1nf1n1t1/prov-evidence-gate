@@ -1,0 +1,3 @@
+SYNTHETIC MOCK SOURCE 01
+DOI: 10.9999/mock.2024.001
+Measured permeability at 25 C under dry N2 was 12.4 Barrer using constant-volume permeation.

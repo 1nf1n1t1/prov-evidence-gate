@@ -1,0 +1,3 @@
+SYNTHETIC MOCK SOURCE 02
+DOI: 10.9999/mock.2025.002
+Independent replication yielded 12.9 Barrer at 25 C in dry N2 using constant-volume apparatus.

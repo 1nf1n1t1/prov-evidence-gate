@@ -1,0 +1,3 @@
+SYNTHETIC MOCK SOURCE 07A
+DOI: 10.9999/mock.2023.071
+At 55 C and pH 7.0 for 60 min, Enzyme X retained 88% residual activity.
