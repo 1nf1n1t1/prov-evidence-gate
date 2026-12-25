@@ -54,7 +54,10 @@
         "unit": "Barrer",
         "stance": "supports"
       }
-    ]
+    ],
+    "pipeline_agent": "synthetic_rag_agent",
+    "model_version": "mock-llm-0.1",
+    "executed_at": "2026-12-25T10:00:00"
   },
   {
     "case_id": "CASE_02_MALFORMED_DOI",
@@ -83,7 +86,10 @@
         "unit": "h^-1",
         "stance": "supports"
       }
-    ]
+    ],
+    "pipeline_agent": "synthetic_rag_agent",
+    "model_version": "mock-llm-0.1",
+    "executed_at": "2026-12-25T10:00:00"
   },
   {
     "case_id": "CASE_03_TEMP_INVERSION",
@@ -112,7 +118,10 @@
         "main_temp_c": 650.0,
         "stance": "supports"
       }
-    ]
+    ],
+    "pipeline_agent": "synthetic_rag_agent",
+    "model_version": "mock-llm-0.1",
+    "executed_at": "2026-12-25T10:00:00"
   },
   {
     "case_id": "CASE_04_TAMPERED_SOURCE",
@@ -143,7 +152,10 @@
         "unit": "L m^-2 h^-1",
         "stance": "supports"
       }
-    ]
+    ],
+    "pipeline_agent": "synthetic_rag_agent",
+    "model_version": "mock-llm-0.1",
+    "executed_at": "2026-12-25T10:00:00"
   },
   {
     "case_id": "CASE_05_MISSING_CONDITION",
@@ -174,7 +186,10 @@
         "unit": "g/g",
         "stance": "supports"
       }
-    ]
+    ],
+    "pipeline_agent": "synthetic_rag_agent",
+    "model_version": "mock-llm-0.1",
+    "executed_at": "2026-12-25T10:00:00"
   },
   {
     "case_id": "CASE_06_UNALIGNED_BLENDING",
@@ -224,7 +239,10 @@
         "unit": "W/mK",
         "stance": "supports"
       }
-    ]
+    ],
+    "pipeline_agent": "synthetic_rag_agent",
+    "model_version": "mock-llm-0.1",
+    "executed_at": "2026-12-25T10:00:00"
   },
   {
     "case_id": "CASE_07_MATCHED_CONFLICT",
@@ -281,7 +299,10 @@
         "unit": "%",
         "stance": "contradicts"
       }
-    ]
+    ],
+    "pipeline_agent": "synthetic_rag_agent",
+    "model_version": "mock-llm-0.1",
+    "executed_at": "2026-12-25T10:00:00"
   },
   {
     "case_id": "CASE_08_HIGH_STAKES_SINGLE",
@@ -313,6 +334,9 @@
         "unit": "C",
         "stance": "supports"
       }
-    ]
+    ],
+    "pipeline_agent": "synthetic_rag_agent",
+    "model_version": "mock-llm-0.1",
+    "executed_at": "2026-12-25T10:00:00"
   }
 ]
