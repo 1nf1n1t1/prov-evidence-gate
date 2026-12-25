@@ -1,0 +1,103 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix peg: <https://w3id.org/prov-evidence-gate/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix fabio: <http://purl.org/spar/fabio/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+peg:ClaimAssertionShape a sh:NodeShape ;
+  sh:targetClass peg:ClaimAssertion ;
+  sh:property [
+    sh:path peg:claimText ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:minLength 8 ;
+    sh:message "Every claim assertion must contain a non-empty claim text."
+  ] ;
+  sh:property [
+    sh:path prov:wasGeneratedBy ;
+    sh:minCount 1 ;
+    sh:class prov:Activity ;
+    sh:message "Every claim assertion must record the middle-layer pipeline activity that produced it."
+  ] ;
+  sh:property [
+    sh:path peg:hasEvidenceRecord ;
+    sh:minCount 1 ;
+    sh:class peg:EvidenceRecord ;
+    sh:message "Every claim assertion must link to at least one provenance-tracked evidence record."
+  ] ;
+  sh:property [
+    sh:path peg:reportedConfidence ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:in ( "high" "medium" "low" ) ;
+    sh:message "Reported confidence must be one of: high, medium, low."
+  ] .
+
+peg:EvidenceRecordShape a sh:NodeShape ;
+  sh:targetClass peg:EvidenceRecord ;
+  sh:property [
+    sh:path prov:wasDerivedFrom ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:class fabio:ResearchPaper ;
+    sh:message "Each evidence record must trace back to exactly one source document node."
+  ] ;
+  sh:property [
+    sh:path prov:value ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string ;
+    sh:minLength 10 ;
+    sh:message "Each evidence record must preserve a verbatim quote snippet (>= 10 characters)."
+  ] ;
+  sh:property [
+    sh:path peg:evidenceLocator ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string ;
+    sh:minLength 2 ;
+    sh:message "Each evidence record must include an evidence locator (page, section, or table reference)."
+  ] ;
+  sh:sparql [
+    sh:message "A numeric measurement record must include a non-empty measurement unit." ;
+    sh:select """
+      PREFIX peg: <https://w3id.org/prov-evidence-gate/>
+      SELECT $this WHERE {
+        $this peg:measuredValue ?v .
+        FILTER NOT EXISTS { $this peg:unit ?u . FILTER(STRLEN(STR(?u)) > 0) }
+      }
+    """
+  ] ;
+  sh:sparql [
+    sh:message "Reported annealing or sintering temperature cannot be lower than pre-heating temperature." ;
+    sh:select """
+      PREFIX peg: <https://w3id.org/prov-evidence-gate/>
+      SELECT $this ?t_pre ?t_main WHERE {
+        $this peg:preheatTempC ?t_pre ;
+              peg:mainTempC ?t_main .
+        FILTER(?t_main < ?t_pre)
+      }
+    """
+  ] .
+
+peg:SourceDocumentShape a sh:NodeShape ;
+  sh:targetClass fabio:ResearchPaper ;
+  sh:property [
+    sh:path dcterms:identifier ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:pattern "^10\\.[0-9]{4,9}/[-._;()/:A-Za-z0-9]+$" ;
+    sh:message "Source document must carry a syntactically valid DOI starting with 10."
+  ] ;
+  sh:property [
+    sh:path dcterms:date ;
+    sh:minCount 1 ;
+    sh:datatype xsd:gYear ;
+    sh:message "Source document must record a four-digit publication year (xsd:gYear)."
+  ] ;
+  sh:property [
+    sh:path peg:sourceSha256 ;
+    sh:pattern "^[0-9a-f]{64}$" ;
+    sh:message "When recorded, local source SHA-256 digest must be a 64-character lowercase hex string."
+  ] .
