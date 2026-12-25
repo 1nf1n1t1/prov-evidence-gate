@@ -8,7 +8,7 @@ In real scientific and technical LLM deployments, reliability often breaks down 
 
 `prov-evidence-gate` makes those intermediate pipeline states explicit and auditable by combining four lightweight mechanisms:
 
-1. **W3C PROV-O Trace Generation (`provenance.py`)**: Compiles claim assertions, upstream pipeline steps, evidence spans, experimental conditions, and cited sources into a standard RDF/Turtle graph (`prov:wasDerivedFrom`, `prov:wasGeneratedBy`, `prov:value`).
+1. **W3C PROV-O Trace Generation (`provenance.py`)**: Compiles claim assertions, the responsible agent and model version, upstream pipeline activities, evidence spans, experimental conditions, and cited sources into a standard RDF/Turtle graph (`prov:wasAttributedTo`, `prov:wasAssociatedWith`, `prov:used`, `prov:wasDerivedFrom`, `prov:wasGeneratedBy`, `prov:value`).
 2. **W3C SHACL & SPARQL Validation (`shacl_validator.py`, `shapes/middle_layer_audit.shacl.ttl`)**: Runs `pyshacl` to enforce traceable DOI syntax (`^10\.\d{4,9}/.+`), verbatim quote preservation, evidence locators, non-empty measurement units, and domain consistency rules (e.g., rejecting physically impossible pre-heat vs. main-process temperature inversions).
 3. **Offline SHA-256 Source Verification (`provenance.py`)**: Verifies local source artifacts against recorded SHA-256 digests before allowing downstream acceptance.
 4. **Evidence-Sufficiency & Calibrated Escalation Routing (`sufficiency.py`, `router.py`, `workbench.py`)**: Distinguishes missing experimental conditions, silent cross-condition blending, and genuine conflicts under matched conditions, routing each claim into one of four transparent outcomes (`ACCEPT`, `RETRIEVE_MORE`, `BOUNDED_ABSTAIN`, `ESCALATE_HUMAN`) and rendering a self-contained interactive HTML audit workbench for human reviewers.
@@ -34,7 +34,7 @@ In real scientific and technical LLM deployments, reliability often breaks down 
 
 ## Scope & Synthetic Fixtures Notice
 
-This repository is a domain-agnostic research prototype built for reproducible provenance-auditing experiments. All files under `examples/` are **synthetic benchmark fixtures** using placeholder DOIs (`10.9999/mock.*`) and mock source texts; no private, unpublished, or laboratory datasets are included.
+This repository is a domain-general research prototype built for reproducible provenance-auditing experiments. All files under `examples/` are **synthetic benchmark fixtures** using placeholder DOIs (`10.9999/mock.*`) and mock source texts; no private, unpublished, or laboratory datasets are included.
 
 ## Quickstart
 
@@ -74,6 +74,17 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 | `CASE_06_UNALIGNED_BLENDING` | Two papers disagree numerically because measurement orientations differ | `RETRIEVE_MORE` |
 | `CASE_07_MATCHED_CONFLICT` | Two verified papers actively disagree under identical experimental conditions | `ESCALATE_HUMAN` |
 | `CASE_08_HIGH_STAKES_SINGLE` | High-stakes safety/clinical claim backed by only a single source | `ESCALATE_HUMAN` |
+
+## Threat Model & Known Limitations
+
+This is a research prototype, not a security product. Please read the following before relying on any decision it emits:
+
+- It audits **structured traces supplied by a pipeline**; it does not call an LLM, a retriever, or a tool. Interaction-level cascading effects (components changing each other's behaviour) are **not** detected yet. Capturing them from real pipeline runs is the main open direction.
+- `expected_sha256` values are provided together with the case. A real deployment needs an external trusted registry or signature; here a local file without a pinned digest is reported as `HASH_NOT_PINNED` and never as `VERIFIED`.
+- The quote-in-source check (`QUOTE_FOUND` / `QUOTE_NOT_FOUND`) only works on plain-text sources. Other formats (e.g. PDF) are reported as `NOT_CHECKED`.
+- DOI validation is syntactic only (no resolver lookup).
+- `prov:Agent` attribution and model version are required by the SHACL shapes, but they are self-declared by the pipeline and are not authenticated.
+- The temperature-ordering rule in the shapes file is an **illustrative domain-specific constraint** (materials processing); replace or remove it for other domains.
 
 ## Repository Structure
 
