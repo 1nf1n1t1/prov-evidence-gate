@@ -28,19 +28,47 @@ def _make_source(
     )
 
 
+def _single_case(case_id, quote="Observed value was 12.4 Barrer at 25 C.", stance="supports",
+                 local_path=None, expected_sha256=None, agent="rag_agent_v1") -> ClaimCase:
+    return ClaimCase(
+        case_id=case_id,
+        claim_text="Membrane permeability is 12.4 Barrer at 25 C.",
+        pipeline_agent=agent,
+        model_version="mock-llm-0.1" if agent else "",
+        pipeline_activity="rag_pipeline_v1",
+        reported_confidence="high",
+        required_conditions=["temperature"],
+        evidence=[
+            EvidenceItem(
+                evidence_id="E1",
+                source=_make_source("D1", "10.9999/mock.2024.900", 2024, local_path, expected_sha256),
+                locator="p.2",
+                verbatim_quote=quote,
+                pipeline_step="text_extractor",
+                conditions={"temperature": "25 C"},
+                measured_value=12.4,
+                unit="Barrer",
+                stance=stance,
+            )
+        ],
+    )
+
+
 class ProvEvidenceGateTests(unittest.TestCase):
     def test_accepts_verified_aligned_multi_source_claim(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             p1 = Path(tmp) / "doc1.txt"
             p2 = Path(tmp) / "doc2.txt"
-            p1.write_bytes(b"Synthetic paper 1 full text bytes.")
-            p2.write_bytes(b"Synthetic paper 2 full text bytes.")
+            p1.write_text("Measured permeability at 25 C under dry N2 was 12.4 Barrer via constant-volume permeation.", encoding="utf-8")
+            p2.write_text("Independent replication yielded 12.9 Barrer at 25 C in dry N2 using constant-volume apparatus.", encoding="utf-8")
             h1 = hashlib.sha256(p1.read_bytes()).hexdigest()
             h2 = hashlib.sha256(p2.read_bytes()).hexdigest()
 
             case = ClaimCase(
                 case_id="C_ACCEPT",
                 claim_text="Polymer membrane permeability reaches ~12.4 Barrer at 25 C under dry nitrogen.",
+                pipeline_agent="rag_agent_v1",
+                model_version="mock-llm-0.1",
                 pipeline_activity="rag_pipeline_v1",
                 reported_confidence="high",
                 required_conditions=["temperature", "atmosphere", "method"],
@@ -78,7 +106,9 @@ class ProvEvidenceGateTests(unittest.TestCase):
         case = ClaimCase(
             case_id="C_BAD_DOI",
             claim_text="Catalyst turnover frequency exceeds 400 h^-1 under ambient conditions.",
-            pipeline_activity="rag_pipeline_v1",
+            pipeline_agent="rag_agent_v1",
+                model_version="mock-llm-0.1",
+                pipeline_activity="rag_pipeline_v1",
             reported_confidence="high",
             required_conditions=["temperature"],
             evidence=[
@@ -103,7 +133,9 @@ class ProvEvidenceGateTests(unittest.TestCase):
         case = ClaimCase(
             case_id="C_TEMP_INVERSION",
             claim_text="Ceramic powder was pre-heated at 900 C and sintered at 650 C.",
-            pipeline_activity="protocol_planner_v1",
+            pipeline_agent="rag_agent_v1",
+                model_version="mock-llm-0.1",
+                pipeline_activity="protocol_planner_v1",
             reported_confidence="medium",
             required_conditions=["atmosphere"],
             evidence=[
@@ -128,7 +160,9 @@ class ProvEvidenceGateTests(unittest.TestCase):
         case = ClaimCase(
             case_id="C_NO_UNIT",
             claim_text="Measured tensile modulus equals 340.",
-            pipeline_activity="rag_pipeline_v1",
+            pipeline_agent="rag_agent_v1",
+                model_version="mock-llm-0.1",
+                pipeline_activity="rag_pipeline_v1",
             reported_confidence="high",
             required_conditions=["temperature"],
             evidence=[
@@ -155,6 +189,8 @@ class ProvEvidenceGateTests(unittest.TestCase):
             case = ClaimCase(
                 case_id="C_HASH_MISMATCH",
                 claim_text="Membrane flux stabilizes at 42 L m^-2 h^-1 after 12 hours.",
+                pipeline_agent="rag_agent_v1",
+                model_version="mock-llm-0.1",
                 pipeline_activity="rag_pipeline_v1",
                 reported_confidence="high",
                 required_conditions=["temperature"],
@@ -185,7 +221,9 @@ class ProvEvidenceGateTests(unittest.TestCase):
         case = ClaimCase(
             case_id="C_DROPPED_COND",
             claim_text="Hydrogel swelling ratio reaches 18.5 after 24 h immersion.",
-            pipeline_activity="rag_pipeline_v1",
+            pipeline_agent="rag_agent_v1",
+                model_version="mock-llm-0.1",
+                pipeline_activity="rag_pipeline_v1",
             reported_confidence="high",
             required_conditions=["temperature", "ph", "ionic_strength"],
             evidence=[
@@ -211,7 +249,9 @@ class ProvEvidenceGateTests(unittest.TestCase):
         case = ClaimCase(
             case_id="C_UNALIGNED_BLEND",
             claim_text="Reported thermal conductivity of composite film is approximately 4.2 W/mK.",
-            pipeline_activity="rag_pipeline_v1",
+            pipeline_agent="rag_agent_v1",
+                model_version="mock-llm-0.1",
+                pipeline_activity="rag_pipeline_v1",
             reported_confidence="high",
             required_conditions=["temperature", "direction"],
             evidence=[
@@ -245,7 +285,9 @@ class ProvEvidenceGateTests(unittest.TestCase):
         case = ClaimCase(
             case_id="C_TRUE_CONFLICT",
             claim_text="Enzyme X retains >85% activity after 60 min at 55 C and pH 7.0.",
-            pipeline_activity="rag_pipeline_v1",
+            pipeline_agent="rag_agent_v1",
+                model_version="mock-llm-0.1",
+                pipeline_activity="rag_pipeline_v1",
             reported_confidence="high",
             required_conditions=["temperature", "ph", "duration"],
             evidence=[
@@ -301,6 +343,50 @@ class ProvEvidenceGateTests(unittest.TestCase):
             content = html_out.read_text(encoding="utf-8")
             self.assertIn("Middle-Layer LLM Provenance Audit Workbench", content)
             self.assertIn("prov:wasDerivedFrom", content)
+
+    # ---- regression tests added after external review ----
+    def test_local_file_without_pinned_digest_is_never_verified(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "doc.txt"
+            p.write_text("Observed value was 12.4 Barrer at 25 C.", encoding="utf-8")
+            res = audit_case(_single_case("C_UNPINNED", local_path=str(p), expected_sha256=None))
+            self.assertEqual(res.hash_verification["D1"], "HASH_NOT_PINNED")
+            self.assertEqual(res.decision, GateDecision.BOUNDED_ABSTAIN)
+            self.assertIn("HASH_NOT_PINNED", res.cascade_flags)
+
+    def test_fabricated_quote_not_in_source_is_blocked(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "doc.txt"
+            p.write_text("The paper only reports a permeability of 3.1 Barrer.", encoding="utf-8")
+            digest = hashlib.sha256(p.read_bytes()).hexdigest()
+            res = audit_case(_single_case("C_FAKE_QUOTE", local_path=str(p), expected_sha256=digest))
+            self.assertEqual(res.quote_verification["E1"], "QUOTE_NOT_FOUND")
+            self.assertEqual(res.decision, GateDecision.BOUNDED_ABSTAIN)
+            self.assertIn("QUOTE_NOT_IN_SOURCE", res.cascade_flags)
+
+    def test_single_contradicting_source_is_not_accepted(self) -> None:
+        res = audit_case(_single_case("C_ONLY_CONTRADICTS", stance="contradicts"))
+        self.assertEqual(res.decision, GateDecision.BOUNDED_ABSTAIN)
+        self.assertIn("NO_SUPPORTING_EVIDENCE", res.cascade_flags)
+
+    def test_claim_without_attributable_agent_fails_shacl(self) -> None:
+        res = audit_case(_single_case("C_NO_AGENT", agent=""))
+        self.assertEqual(res.decision, GateDecision.BOUNDED_ABSTAIN)
+        self.assertFalse(res.shacl_conforms)
+        self.assertTrue(any("agent" in v.message.lower() for v in res.shacl_violations))
+
+    def test_verified_single_source_with_agent_trace_is_accepted(self) -> None:
+        quote = "Observed value was 12.4 Barrer at 25 C."
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "doc.txt"
+            p.write_text(quote, encoding="utf-8")
+            digest = hashlib.sha256(p.read_bytes()).hexdigest()
+            res = audit_case(_single_case("C_OK", local_path=str(p), expected_sha256=digest))
+            self.assertEqual(res.decision, GateDecision.ACCEPT)
+            self.assertEqual(res.quote_verification["E1"], "QUOTE_FOUND")
+            self.assertIn("wasAttributedTo", res.prov_turtle)
+            self.assertIn("modelVersion", res.prov_turtle)
+            self.assertIn("used", res.prov_turtle)
 
 
 if __name__ == "__main__":
